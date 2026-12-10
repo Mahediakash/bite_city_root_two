@@ -97,11 +97,14 @@ def run_rules(rs: Ruleset, get):
                 break
     if not matched:
         return rs.default_decision, [rs.default_reason], matched
-    # Organizer clarification: the strictest decision wins (DECLINE > HOLD > APPROVE), and
-    # reason_codes come only from matched rules whose decision is that winning decision.
+    # Organizer clarifications: the strictest decision wins (DECLINE > HOLD > APPROVE);
+    # reason_codes come only from matched rules whose decision is that winning decision;
+    # when there are several reason codes including NONE, NONE is left out.
     decision = max((r.decision for r in matched), key=lambda d: SEVERITY[d])
     reasons: list[str] = []
     for r in matched:
         if r.decision == decision and r.reason not in reasons:
             reasons.append(r.reason)
+    if len(reasons) > 1 and "NONE" in reasons:
+        reasons.remove("NONE")
     return decision, reasons, matched

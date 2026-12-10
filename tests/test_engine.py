@@ -218,3 +218,25 @@ def test_several_matched_rules_reason_codes():
         _, z = await post(c, n.transfer(5, 8, 500))
         assert z["decision"] == "APPROVE" and z["matched_rules"] == [] and z["reason_codes"] == ["NONE"]
     run(go())
+
+
+def test_none_dropped_when_other_reasons():
+    """Organizer clarification: with several reason codes including NONE, NONE is left out."""
+    rules = [
+        {"id": "R-N", "priority": 10, "enabled": True,
+         "text": "If the amount is 20000 Taka or more, hold it for the analysts with no fraud reason, and keep checking the rest."},
+        {"id": "R-M", "priority": 20, "enabled": True,
+         "text": "If the amount is 30000 Taka or more, hold it for the analysts as mule activity, and keep checking the rest."},
+    ]
+
+    async def go():
+        n = Night(rules, balance=200000)
+        c = await client()
+        await post(c, n.start())
+        _, both = await post(c, n.transfer(2, 5, 35000))
+        assert both["decision"] == "HOLD" and both["matched_rules"] == ["R-N", "R-M"]
+        assert both["reason_codes"] == ["MULE_ACTIVITY"]
+        _, only_none = await post(c, n.transfer(3, 6, 25000))
+        assert only_none["decision"] == "HOLD" and only_none["matched_rules"] == ["R-N"]
+        assert only_none["reason_codes"] == ["NONE"]
+    run(go())
