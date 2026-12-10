@@ -89,4 +89,9 @@ if __name__ == "__main__":
     ap.add_argument("--url")
     ap.add_argument("-v", "--verbose", action="store_true")
     a = ap.parse_args()
-    sys.exit(asyncio.run(replay(a.night, a.url, a.verbose)))
+    try:
+        sys.exit(asyncio.run(replay(a.night, a.url, a.verbose)))
+    except httpx.ConnectError:
+        print(f"\nCannot reach {a.url}. Is the server running?\n"
+              "Start it in another terminal:  .venv/bin/uvicorn app.main:app --port 8000 --workers 1")
+        sys.exit(2)
