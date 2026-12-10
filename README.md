@@ -34,3 +34,17 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt pytest
 New → Blueprint → pick this repo (`render.yaml`). Then set `ANTHROPIC_API_KEY` in the service's Environment tab. Without it, the service still runs on the parser alone. Keep it at **one worker, one instance**.
 
 Optional env vars: `NW_LLM=off`, `NW_LLM_MODEL`, `NW_LLM_TIMEOUT` (seconds, default 6), `LOG_LEVEL`.
+
+## Stack & AI credits
+
+**Stack**
+- Language: Python 3.12
+- Web framework: [FastAPI](https://fastapi.tiangolo.com/), served by [Uvicorn](https://www.uvicorn.org/)
+- HTTP client (tests and replay): [httpx](https://www.python-httpx.org/)
+- Tests: [pytest](https://pytest.org/)
+- Hosting: [Render](https://render.com/), a single web service from `render.yaml`
+- Rule-text LLM fallback (optional, runtime): Claude (`claude-opus-5-5`) via the [Anthropic Python SDK](https://github.com/anthropics/anthropic-sdk-python). It runs only when the deterministic parser is unsure and `ANTHROPIC_API_KEY` is set. The deployed service runs without it.
+
+**AI assistant**
+- Built with the help of **Claude Code** (Anthropic, Claude Opus 5.5). It was used to read and summarise the problem documents, design the architecture, write the code, tests and replay harness, debug, and prepare the deployment config.
+- I, Mahedi (GitHub: Mahediakash), directed the work: I chose the stack and approach, ran and checked every test locally and against the deployed service, deployed it on Render, and applied the organizer clarifications.
