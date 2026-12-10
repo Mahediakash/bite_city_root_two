@@ -16,7 +16,7 @@ Real-time fraud rule engine for Byte City Bank (BYTE CITY AI Hackathon, Mission 
 | Rules | `app/rules.py` | Strict JSON typing: missing or mismatched types make a leaf false, booleans are not numbers, NFC + lower-case for `contains_any`. Priority, then id; `stop` honoured. |
 | English → rules | `app/parser.py`, `app/compiler.py`, `app/llm.py` | 1) A deterministic parser that succeeds only when sure. 2) If it refuses, Claude (`claude-opus-5-5`) is given the full keyword table, and its output is schema-checked. 3) If the LLM is unavailable, a lenient parse turns unlinkable leaves into undefined (always missing) facts instead of failing the whole ruleset. Compilation starts as soon as a `RULES_UPDATE` arrives and is cached by rule text. |
 
-**Assumption.** Neither PDF says how decisions combine when several rules match without `stop`. The engine uses the most severe decision (DECLINE > HOLD > APPROVE). `reason_codes` are the matched rules' reasons in evaluation order, deduplicated, with `NONE` dropped when a real reason exists. This is the `run_rules` function in `app/rules.py`.
+**Several matched rules (organizer clarification).** The strictest decision wins (DECLINE > HOLD > APPROVE). `reason_codes` holds the reasons of only those matched rules whose decision is the winning one, in evaluation order. `matched_rules` still lists every matched rule. See `run_rules` in `app/rules.py`.
 
 ## Run and test
 

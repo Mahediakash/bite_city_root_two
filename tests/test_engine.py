@@ -186,3 +186,35 @@ def test_confirmed_fraud_fact():
         _, b = await post(c, n.transfer(4, 7, 100, payee="X-BAD"))
         assert b["decision"] == "DECLINE" and b["actions"] == []
     run(go())
+
+
+def test_several_matched_rules_reason_codes():
+    """Organizer clarification: strictest decision wins; reason_codes only from rules with that decision."""
+    rules = [
+        {"id": "R-1", "priority": 10, "enabled": True,
+         "text": "If the amount is 10000 Taka or more, approve it with no fraud reason and keep checking the rest."},
+        {"id": "R-2", "priority": 20, "enabled": True,
+         "text": "If the amount is 20000 Taka or more, hold it for the analysts as mule activity, and keep checking the rest."},
+        {"id": "R-3", "priority": 30, "enabled": True,
+         "text": "If the amount is 30000 Taka or more, decline it as an account takeover and keep checking the rest."},
+        {"id": "R-4", "priority": 40, "enabled": True,
+         "text": "If the amount is 20000 Taka or more, hold it for the analysts as a social engineering scam, and keep checking the rest."},
+    ]
+
+    async def go():
+        n = Night(rules, balance=200000)
+        c = await client()
+        await post(c, n.start())
+        _, d = await post(c, n.transfer(2, 5, 35000))
+        assert d["decision"] == "DECLINE"
+        assert d["matched_rules"] == ["R-1", "R-2", "R-3", "R-4"]
+        assert d["reason_codes"] == ["ACCOUNT_TAKEOVER"]
+        _, h = await post(c, n.transfer(3, 6, 25000))
+        assert h["decision"] == "HOLD"
+        assert h["matched_rules"] == ["R-1", "R-2", "R-4"]
+        assert h["reason_codes"] == ["MULE_ACTIVITY", "SOCIAL_ENGINEERING_SCAM"]
+        _, a = await post(c, n.transfer(4, 7, 15000))
+        assert a["decision"] == "APPROVE" and a["matched_rules"] == ["R-1"] and a["reason_codes"] == ["NONE"]
+        _, z = await post(c, n.transfer(5, 8, 500))
+        assert z["decision"] == "APPROVE" and z["matched_rules"] == [] and z["reason_codes"] == ["NONE"]
+    run(go())
