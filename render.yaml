@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: night-watch
+    runtime: python
+    # "starter" never sleeps, so a night's in-memory state can't vanish mid-evaluation.
+    # "free" also works (the grader waits 90 s for /health) but sleeps after ~15 min idle.
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    # Exactly one worker: every night's balances live in this process's memory.
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.4
+      - key: ANTHROPIC_API_KEY   # set in the Render dashboard; enables the LLM fallback
+        sync: false
