@@ -26,6 +26,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt pytest
 .venv/bin/python -m pytest tests/ -q
 .venv/bin/python -m tests.replay tests/fixtures/night0.json -v                 # in-process
 .venv/bin/python -m tests.replay tests/fixtures/night0.json --url https://YOUR.onrender.com
+.venv/bin/python -m tests.check_llm      # diagnose the Claude fallback (key, credits, model)
 ```
 
 ## Deploy (Render)
